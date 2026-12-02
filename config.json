@@ -1,0 +1,71 @@
+{
+  "_lisez_moi": "Réglages de la veille. Les commentaires commencent par _ et sont ignorés.",
+
+  "villes_depart": [
+    {"code": "LIL", "nom": "Lille"},
+    {"code": "BRU", "nom": "Bruxelles"},
+    {"code": "PAR", "nom": "Paris"}
+  ],
+  "_aeroports": "Aéroports acceptés au départ (Google Flights travaille par aéroport).",
+  "aeroports": {
+    "LIL": "Lille",
+    "CRL": "Bruxelles (Charleroi)",
+    "BRU": "Bruxelles (Zaventem)",
+    "BVA": "Paris (Beauvais)",
+    "CDG": "Paris (Roissy-CDG)",
+    "ORY": "Paris (Orly)"
+  },
+
+  "_budget": "plafond_collecte = prix max gardé (= maximum du curseur sur le site). budget_defaut = position du curseur à l'ouverture.",
+  "plafond_collecte": 150,
+  "budget_defaut": 60,
+  "mois_a_venir": 6,
+
+  "types_sejour": {
+    "weekend": {
+      "nom": "Week-end",
+      "description": "Départ ven. ou sam., retour dim. ou lun. (1 à 3 nuits)",
+      "nuits_min": 1, "nuits_max": 3,
+      "jours_depart": ["vendredi", "samedi"],
+      "jours_retour": ["dimanche", "lundi"]
+    },
+    "long_weekend": {
+      "nom": "Week-end prolongé",
+      "description": "Départ jeu. ou ven., retour dim., lun. ou mar. (3 à 4 nuits)",
+      "nuits_min": 3, "nuits_max": 4,
+      "jours_depart": ["jeudi", "vendredi"],
+      "jours_retour": ["dimanche", "lundi", "mardi"]
+    },
+    "semaine": {
+      "nom": "Une semaine",
+      "description": "N'importe quels jours (5 à 9 nuits)",
+      "nuits_min": 5, "nuits_max": 9,
+      "jours_depart": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+      "jours_retour": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+    }
+  },
+
+  "_reperage": "Étape 1 : l'API Travelpayouts liste les allers-retours bon marché vers TOUTES les destinations. marge = on garde aussi les pistes un peu au-dessus du plafond (le prix réel peut être plus bas).",
+  "reperage": {
+    "pages_max": 3,
+    "marge": 1.2
+  },
+
+  "_verification": "Étape 2 : chaque piste est vérifiée sur Google Flights (prix réel, compagnie, horaire).",
+  "verification": {
+    "recherches_max": 150,
+    "part_reverification": 0.3,
+    "reverifier_apres_jours": 2,
+    "max_par_destination": 4,
+    "pause_secondes": [2.0, 4.5],
+    "echecs_consecutifs_max": 12,
+    "duree_max_minutes": 45
+  },
+
+  "_site": "Affichage : un prix vérifié reste « vérifié » pendant N jours. « Dernières offres » couvre les N derniers jours.",
+  "site": {
+    "verifie_valable_jours": 4,
+    "dernieres_offres_jours": 7,
+    "record_releves_minimum": 5
+  }
+}

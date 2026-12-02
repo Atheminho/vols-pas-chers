@@ -1,0 +1,39 @@
+name: Collecte quotidienne des vols
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # tous les jours vers 5 h 17 (heure de Paris en hiver)
+  workflow_dispatch:         # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collecte-vols
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Repérer, vérifier et générer le site
+        env:
+          TP_TOKEN: ${{ secrets.TP_TOKEN }}
+        run: python veille_vols.py
+
+      - name: Enregistrer le site et l'historique
+        if: always()
+        run: |
+          git config user.name  "veille-vols-bot"
+          git config user.email "veille-vols-bot@users.noreply.github.com"
+          git add docs data || true
+          git diff --cached --quiet || (git commit -m "Collecte du $(date -u +%F)" && git pull --rebase && git push)
