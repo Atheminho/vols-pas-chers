@@ -92,3 +92,5 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-02,ORY,NCE,2027-02-04,2027-02-09,semaine,81,Transavia,0
 2026-12-02,CRL,PSA,2026-12-10,2026-12-13,long_weekend,74,Ryanair,0
 2026-12-02,ORY,SVQ,2027-01-06,2027-01-11,semaine,88,Transavia,0
+2026-12-03,CRL,TSF,2027-01-23,2027-01-24,weekend,42,Ryanair,0
+2026-12-03,BVA,FEZ,2027-01-07,2027-01-11,long_weekend,42,Ryanair,0
