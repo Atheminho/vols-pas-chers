@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vols pas chers</title>
+<!-- Travelpayouts Drive -->
+<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://emrldtp.cc/NjEwMzQ5.js?t=610349';
+      document.head.appendChild(script);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/magicui/magicui.css?v=__VERSION__">
+<link rel="stylesheet" href="assets/app.css?v=__VERSION__">
+</head>
+<body>
+<header class="hero" id="haut">
+  <div class="sky" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="dots"></span><span class="meteors" id="meteors"></span></div>
+  <nav class="top wrap">
+    <a class="brand" href="#haut"><span class="logo" aria-hidden="true">✈</span> Vols pas chers</a>
+    <button class="sante" id="sante" type="button"><span class="pastille"></span><span id="sante-txt">Aucune collecte pour l'instant</span></button>
+  </nav>
+  <div class="hero-main wrap">
+    <p class="eyebrow" id="eyebrow">Depuis Lille, Bruxelles et Paris, vers toutes les destinations</p>
+    <h1>Partir dès <span id="h-min" class="h-min">–</span></h1>
+    <p class="lede" id="lede">Chargement des offres…</p>
+    <div class="kpis">
+      <div class="kpi" data-glass="card"><small>Offres dans ton budget</small><b id="k-count">0</b></div>
+      <div class="kpi" data-glass="card"><small>Destinations</small><b id="k-dest">0</b></div>
+      <div class="kpi kpi-gauge" data-glass="card"><div id="k-gauge"></div><small>des prix vérifiés sur Google Flights</small></div>
+      <div class="kpi kpi-spark" data-glass="card"><small>Meilleur prix vérifié, collecte après collecte</small><div id="spark"></div></div>
+    </div>
+  </div>
+  <div class="ticker" id="ticker" aria-label="Dernières offres"></div>
+  <div class="demo wrap" id="demo" hidden><b>Démo :</b> prix et horaires inventés pour montrer le fonctionnement. Les boutons ouvrent de vraies recherches : les prix réels y seront différents.</div>
+</header>
+
+<div class="dock-wrap" id="dock-wrap">
+  <div class="dock wrap-inner" id="dock" data-glass="card">
+    <div class="drow">
+      <div class="seg tabs" role="tablist">
+        <button id="tab-r" class="on" type="button" role="tab" aria-selected="true">Recherche</button>
+        <button id="tab-n" type="button" role="tab" aria-selected="false">Dernières offres <em id="n-badge" hidden></em></button>
+      </div>
+      <div class="budget">
+        <label for="f-price">Budget</label>
+        <input id="f-price" type="range" min="10" step="5">
+        <span class="num"><input id="n-price" type="number" min="10" step="1" aria-label="Budget en euros"> €</span>
+      </div>
+      <div class="presets" id="presets"></div>
+      <button class="more-f" id="more-f" type="button" aria-expanded="false">Filtres</button>
+    </div>
+    <div class="drow" id="row-types">
+      <div class="seg" id="f-type"></div>
+      <span class="spacer"></span>
+      <div class="seg" id="f-view"><button data-v="dest" class="on" type="button">Cartes</button><button data-v="list" type="button">Liste</button></div>
+    </div>
+    <div class="drow filtres" id="filtres-recherche">
+      <input type="search" id="f-q" placeholder="Destination ou pays" list="dl" autocomplete="off">
+      <datalist id="dl"></datalist>
+      <select id="f-dep" aria-label="Départ"></select>
+      <select id="f-kont" aria-label="Continent"></select>
+      <select id="f-pays" aria-label="Pays"></select>
+      <select id="f-month" aria-label="Mois"><option value="">Tous les mois</option></select>
+      <select id="f-vus" aria-label="Vus depuis"><option value="999">Vus quand tu veux</option><option value="1">Vus depuis 24 h</option><option value="3">Vus depuis 3 jours</option><option value="7">Vus depuis 7 jours</option></select>
+      <select id="f-sort" aria-label="Tri"><option value="p">Moins cher d'abord</option><option value="tot">Séjour le moins cher</option><option value="a">Départ le plus proche</option><option value="vu">Vus le plus récemment</option></select>
+      <label class="tog"><input type="checkbox" id="f-ver"> Vérifiés</label>
+      <label class="tog"><input type="checkbox" id="f-direct"> Directs</label>
+    </div>
+    <div class="drow filtres" id="filtres-nouv" hidden>
+      <div class="seg" id="n-per"><button data-v="1" type="button">24 h</button><button data-v="3" type="button">3 jours</button><button data-v="7" class="on" type="button">7 jours</button></div>
+      <span class="muted">Nouvelles offres et baisses de prix, des plus récentes aux plus anciennes.</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <div class="res-head"><h2 id="res-title">Destinations</h2><span class="count" id="count"></span></div>
+  <div id="out"></div>
+</main>
+
+<footer class="wrap" id="pied"></footer>
+<button class="totop" id="totop" type="button" aria-label="Revenir en haut">↑</button>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" id="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-t">
+    <div class="modal-h"><h3 id="modal-t">Historique des collectes</h3><button type="button" id="modal-x" aria-label="Fermer">✕</button></div>
+    <div class="modal-b" id="journal"></div>
+  </div>
+</div>
+
+<script id="donnees" type="application/json">/*__DONNEES__*/{}</script>
+<script type="module" src="assets/app.js?v=__VERSION__"></script>
+</body>
+</html>

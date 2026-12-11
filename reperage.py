@@ -83,21 +83,31 @@ def _suivant(ym: str) -> str:
 
 
 def pistes(cfg: dict, jeton: str) -> list[dict]:
-    """Allers-retours bruts renvoyés par l'API, toutes destinations, sur les mois à venir."""
-    plafond = cfg["plafond_collecte"] * cfg["reperage"]["marge"]
-    brut = []
+    """Allers-retours bruts renvoyés par l'API, toutes destinations, sur les mois à venir.
+
+    Passe 1 : tous les prix triés du moins cher (beaucoup de dates, surtout l'Europe).
+    Passe 2 : le prix le plus bas de CHAQUE destination (unique=true), pour ne pas rater le long-courrier."""
+    rp = cfg["reperage"]
+    plafond_europe = cfg.get("plafonds_continent", {}).get("Europe", cfg["plafond_collecte"]) * rp["marge"]
+    marches = rp.get("marches") or ["fr"]
+    passes = [("tous", "false")] + ([("unique", "true")] if rp.get("passe_unique", True) else [])
+    brut, appels = [], 0
     for ville in cfg["villes_depart"]:
-        for m_aller in _mois(dt.date.today(), cfg["mois_a_venir"]):
-            for m_retour in (m_aller, _suivant(m_aller)):   # retour le mois suivant : week-ends à cheval
-                for page in range(1, cfg["reperage"]["pages_max"] + 1):
-                    res = _get("/aviasales/v3/prices_for_dates", {
-                        "origin": ville["code"], "departure_at": m_aller, "return_at": m_retour,
-                        "one_way": "false", "direct": "false", "unique": "false", "sorting": "price",
-                        "currency": "eur", "limit": 1000, "page": page}, jeton)
-                    lignes = (res or {}).get("data") or []
-                    brut.extend(lignes)
-                    if len(lignes) < 1000 or float(lignes[-1].get("price", 0)) > plafond:
-                        break
-                    time.sleep(0.3)
-        print(f"  {ville['nom']} : {len(brut)} prix bruts cumulés")
+        for marche in marches:
+            for m_aller in _mois(dt.date.today(), cfg["mois_a_venir"]):
+                for m_retour in (m_aller, _suivant(m_aller)):   # retour le mois suivant : séjours à cheval
+                    for nom_passe, unique in passes:
+                        pages = rp["pages_max"] if unique == "false" else 1
+                        for page in range(1, pages + 1):
+                            res = _get("/aviasales/v3/prices_for_dates", {
+                                "origin": ville["code"], "departure_at": m_aller, "return_at": m_retour,
+                                "one_way": "false", "direct": "false", "unique": unique, "sorting": "price",
+                                "currency": "eur", "market": marche, "limit": 1000, "page": page}, jeton)
+                            appels += 1
+                            lignes = (res or {}).get("data") or []
+                            brut.extend(lignes)
+                            if len(lignes) < 1000 or float(lignes[-1].get("price", 0)) > plafond_europe:
+                                break
+                            time.sleep(0.3)
+            print(f"  {ville['nom']} (cache {marche}) : {len(brut)} prix bruts cumulés, {appels} appels")
     return brut

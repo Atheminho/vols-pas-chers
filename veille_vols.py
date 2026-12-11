@@ -23,6 +23,7 @@ import datetime as dt
 import json
 import os
 import random
+import shutil
 import sys
 import time
 import zlib
@@ -35,7 +36,7 @@ import reperage
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 SITE = ROOT / "docs"
-TEMPLATE = ROOT / "site_template.html"
+INTERFACE = ROOT / "site"   # index.html (gabarit) + app.js, app.css, liquid-glass/, magicui/
 
 JOURS = {"lundi": 0, "mardi": 1, "mercredi": 2, "jeudi": 3, "vendredi": 4, "samedi": 5, "dimanche": 6}
 
@@ -100,9 +101,16 @@ def geo(aeroport: str, ville: str, ref: dict) -> tuple[str, str, str]:
 # ---------------------------------------------------------------------------
 # 1. Repérage
 # ---------------------------------------------------------------------------
-def type_sejour(aller: dt.date, retour: dt.date, cfg: dict) -> str | None:
+def plafond(cfg: dict, continent: str) -> float:
+    p = cfg.get("plafonds_continent") or {}
+    return min(cfg["plafond_collecte"], p.get(continent, p.get("Autre", cfg["plafond_collecte"])))
+
+
+def type_sejour(aller: dt.date, retour: dt.date, cfg: dict, continent: str = "Europe") -> str | None:
     nuits = (retour - aller).days
     for cle, t in cfg["types_sejour"].items():   # l'ordre du config = priorité
+        if t.get("continents") and continent not in t["continents"]:
+            continue
         if (t["nuits_min"] <= nuits <= t["nuits_max"]
                 and aller.weekday() in {JOURS[j] for j in t["jours_depart"]}
                 and retour.weekday() in {JOURS[j] for j in t["jours_retour"]}):
@@ -112,7 +120,7 @@ def type_sejour(aller: dt.date, retour: dt.date, cfg: dict) -> str | None:
 
 def normaliser_pistes(brut: list[dict], cfg: dict, ref: dict) -> dict[str, dict]:
     demain = aujourdhui() + dt.timedelta(days=1)
-    plafond = cfg["plafond_collecte"] * cfg["reperage"]["marge"]
+    marge = cfg["reperage"]["marge"]
     pistes = {}
     for x in brut:
         try:
@@ -123,15 +131,18 @@ def normaliser_pistes(brut: list[dict], cfg: dict, ref: dict) -> dict[str, dict]
             continue
         o = x.get("origin_airport") or ""
         d = x.get("destination_airport") or x.get("destination") or ""
-        if o not in cfg["aeroports"] or not d or prix > plafond or aller <= demain or retour <= aller:
-            continue
-        t = type_sejour(aller, retour, cfg)
-        if not t:
+        if o not in cfg["aeroports"] or not d or aller <= demain or retour <= aller:
             continue
         ville = x.get("destination") or ref["aeroports"].get(d, {}).get("ville") or d
+        continent = geo(d, ville, ref)[2]
+        if prix > plafond(cfg, continent) * marge:
+            continue
+        t = type_sejour(aller, retour, cfg, continent)
+        if not t:
+            continue
         cle = f"{o}-{d}-{aller}-{retour}"
         if cle not in pistes or prix < pistes[cle]["prix"]:
-            pistes[cle] = {"id": cle, "o": o, "d": d, "ville": ville, "aller": aller.isoformat(),
+            pistes[cle] = {"id": cle, "o": o, "d": d, "ville": ville, "k": continent, "aller": aller.isoformat(),
                            "retour": retour.isoformat(), "type": t, "prix": prix,
                            "cie": x.get("airline") or "", "escales": (x.get("transfers") or 0) + (x.get("return_transfers") or 0)}
     return pistes
@@ -142,10 +153,11 @@ def fusionner(offres: dict, pistes: dict, jour: str) -> int:
     for cle, p in pistes.items():
         o = offres.get(cle)
         if o is None:
-            o = offres[cle] = {k: p[k] for k in ("id", "o", "d", "ville", "aller", "retour", "type")}
+            o = offres[cle] = {k: p[k] for k in ("id", "o", "d", "ville", "k", "aller", "retour", "type")}
             o["premier_vu"] = jour
             o["gf"] = None
             nouvelles += 1
+        o["k"] = p["k"]
         o["tp"] = {"prix": p["prix"], "vu": jour, "cie": p["cie"], "escales": p["escales"]}
     return nouvelles
 
@@ -164,26 +176,29 @@ def a_verifier(offres: dict, cfg: dict) -> list[dict]:
     destinations), puis les offres déjà affichées dont la vérification date un peu."""
     v = cfg["verification"]
     today = aujourdhui()
-    plafond = cfg["plafond_collecte"]
     n_total = v["recherches_max"]
 
     neuves = [o for o in offres.values() if not o.get("gf") and o.get("tp")]
-    neuves.sort(key=lambda o: o["tp"]["prix"])
+    # tri par prix relatif au plafond du continent : un Paris-Tokyo à 450 € vaut un Paris-Porto à 30 €
+    neuves.sort(key=lambda o: o["tp"]["prix"] / plafond(cfg, o.get("k", "Europe")))
     par_dest: dict[tuple, int] = {}
-    choix_neuves = []
+    europe, loin = [], []
     for o in neuves:   # au plus N par destination et type : on balaie large plutôt que 40 dates de Barcelone
         k = (o["ville"], o["type"])
         if par_dest.get(k, 0) < v["max_par_destination"]:
             par_dest[k] = par_dest.get(k, 0) + 1
-            choix_neuves.append(o)
+            (europe if o.get("k", "Europe") == "Europe" else loin).append(o)
 
     a_revoir = [o for o in offres.values()
-                if o.get("gf") and o["gf"]["statut"] == "ok" and o["gf"]["prix"] <= plafond
+                if o.get("gf") and o["gf"]["statut"] == "ok" and o["gf"]["prix"] <= plafond(cfg, o.get("k", "Europe"))
                 and age_jours(o["gf"]["vu"], today) >= v["reverifier_apres_jours"]]
     a_revoir.sort(key=lambda o: (o["gf"]["vu"], o["gf"]["prix"]))
 
     n_revoir = min(len(a_revoir), int(n_total * v["part_reverification"]))
-    choix = a_revoir[:n_revoir] + choix_neuves[: n_total - n_revoir]
+    n_neuves = n_total - n_revoir
+    n_loin = min(len(loin), max(int(n_neuves * v.get("part_long_courrier", 0)), n_neuves - len(europe)))
+    choix_neuves = loin[:n_loin] + europe[: n_neuves - n_loin]
+    choix = a_revoir[:n_revoir] + choix_neuves
     if len(choix) < n_total:   # pas assez de pistes neuves : on revérifie davantage
         deja = {o["id"] for o in choix}
         choix += [o for o in a_revoir if o["id"] not in deja][: n_total - len(choix)]
@@ -291,7 +306,6 @@ def construire_site(offres: dict, records: dict, lancements: list[dict], cfg: di
                     demo: bool) -> Path:
     s = cfg["site"]
     today = aujourdhui()
-    plafond = cfg["plafond_collecte"]
     lignes, dests = [], {}
     for o in offres.values():
         if o["aller"] <= today.isoformat():
@@ -307,13 +321,13 @@ def construire_site(offres: dict, records: dict, lancements: list[dict], cfg: di
             cie, heure, escales, vu = ref["compagnies"].get(t["cie"], t["cie"]), "", t["escales"], t["vu"]
         else:
             continue
-        if prix > plafond:
+        cc, pays, continent = geo(o["d"], o["ville"], ref)
+        if prix > plafond(cfg, continent):
             continue
         aller, retour = dt.date.fromisoformat(o["aller"]), dt.date.fromisoformat(o["retour"])
         nuits = (retour - aller).days
         c = couts.cout_sejour(prix, o["d"], o["ville"], nuits, aller.month)
         if o["ville"] not in dests:
-            cc, pays, continent = geo(o["d"], o["ville"], ref)
             dests[o["ville"]] = {"n": ref["villes"].get(o["ville"], {}).get("nom") or ref["aeroports"].get(o["d"], {}).get("nom") or o["ville"],
                                  "cc": cc, "p": pays, "k": continent}
         rec = records.get(f"{o['o']}|{o['d']}|{o['type']}")
@@ -339,7 +353,8 @@ def construire_site(offres: dict, records: dict, lancements: list[dict], cfg: di
     payload = {
         "genere": maintenant().isoformat(timespec="minutes"),
         "demo": demo,
-        "plafond": plafond, "budget": cfg["budget_defaut"],
+        "plafond": cfg["plafond_collecte"], "budget": cfg["budget_defaut"],
+        "plafonds": {k: plafond(cfg, k) for k in (cfg.get("plafonds_continent") or {})},
         "types": {k: {"n": v["nom"], "d": v["description"]} for k, v in cfg["types_sejour"].items()},
         "villes_depart": cfg["villes_depart"],
         "aeroports": cfg["aeroports"],
@@ -350,8 +365,15 @@ def construire_site(offres: dict, records: dict, lancements: list[dict], cfg: di
                      "record_min": s["record_releves_minimum"]},
     }
     blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DONNEES__*/{}", blob)
+    version = maintenant().strftime("%Y%m%d%H%M")
+    html = (INTERFACE / "index.html").read_text(encoding="utf-8").replace("/*__DONNEES__*/{}", blob).replace("__VERSION__", version)
     SITE.mkdir(parents=True, exist_ok=True)
+    # l'interface (scripts, styles, Liquid Glass, Magic UI) est copiée telle quelle dans docs/assets/
+    assets = SITE / "assets"
+    if assets.exists():
+        shutil.rmtree(assets)
+    shutil.copytree(INTERFACE, assets, ignore=shutil.ignore_patterns("index.html"))
+    (SITE / ".nojekyll").touch()   # GitHub Pages sert la page telle quelle, sans Jekyll
     (SITE / "index.html").write_text(html, encoding="utf-8")
     log(f"Site : {len(gardees)} offres, {len(dests)} destinations, {len(html) // 1024} Ko → {SITE / 'index.html'}")
     return SITE / "index.html"

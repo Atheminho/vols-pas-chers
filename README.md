@@ -2,7 +2,8 @@
 
 Chaque jour, ce projet cherche les allers-retours pas chers au départ de Lille, Bruxelles
 (Zaventem, Charleroi) et Paris (CDG, Orly, Beauvais), vers **toutes les destinations**, pour des
-week-ends, des week-ends prolongés et des semaines. Il publie ensuite un site que tu consultes quand tu veux.
+week-ends, des week-ends prolongés, des semaines et des séjours de deux semaines, en Europe comme en
+long-courrier (Amériques, Asie, Océanie). Il publie ensuite un site que tu consultes quand tu veux.
 
 Tout est gratuit : GitHub Actions fait la collecte, GitHub Pages héberge le site.
 
@@ -10,9 +11,10 @@ Tout est gratuit : GitHub Actions fait la collecte, GitHub Pages héberge le sit
 
 ```
 1. REPÉRAGE        API Travelpayouts : en quelques dizaines d'appels, tous les A/R bon marché vers toutes destinations
-        │          (≈ quelques centaines de pistes ≤ 150 €)
+        │          2 passages : tous les petits prix (Europe), puis le meilleur prix de CHAQUE destination
+        │          (sinon le long-courrier serait noyé sous les prix européens)
         ▼
-2. VÉRIFICATION    Google Flights, voyage par voyage, ~150 recherches ciblées par jour :
+2. VÉRIFICATION    Google Flights, voyage par voyage, ~200 recherches ciblées par jour, dont au moins 35 % hors Europe :
         │            · les pistes neuves les moins chères (4 dates max par destination et par type)
         │            · + 30 % de revérifications des offres déjà affichées (baisse, hausse, disparition)
         ▼
@@ -40,7 +42,7 @@ Tout est gratuit : GitHub Actions fait la collecte, GitHub Pages héberge le sit
   prix vérifiés seulement, vols directs. Tri par prix, coût du séjour, date ou récence.
 - **🆕 Dernières offres** : nouvelles offres et baisses de prix des 1, 3 ou 7 derniers jours, regroupées
   par jour.
-- **Budget** : réglable au curseur ou au clavier, et retenu d'une visite à l'autre.
+- **Budget** : réglable au curseur, au clavier ou avec les raccourcis 60 / 150 / 400 / 800 € / Tout, et retenu d'une visite à l'autre. Si aucune offre ne rentre dans ton budget, le site te dit à partir de combien elles commencent et propose de monter le budget en un clic.
 - **Sur chaque offre** :
   - ✔️ vérifié sur Google Flights (avec la date et l'heure) ou ⚠️ seulement repéré ;
   - 📉 baisse ou 📈 hausse depuis la dernière vérification, et 🏆 si c'est le record de la ligne ;
@@ -48,6 +50,19 @@ Tout est gratuit : GitHub Actions fait la collecte, GitHub Pages héberge le sit
   - compagnie, heure de départ, escales ;
   - les boutons **Google Flights** (exactement ces aéroports et ces dates), **Ryanair** si c'est un vol
     Ryanair, et **Kayak**.
+
+## L'interface (dossier `site/`)
+
+- `site/index.html` : le gabarit de la page (le code Travelpayouts Drive est dedans). Le script y insère les
+  données chaque matin et copie le reste du dossier dans `docs/assets/`.
+- `site/liquid-glass/` : **Liquid Glass UI** (MIT, github.com/bilalgursen/liquid-glass). Le moteur WebGL2
+  (`engine.js`) et la capture de la page (`dom-snapshot.js`) sont copiés tels quels, seuls les types
+  TypeScript ont été retirés ; `glass-layer.js` reprend la couche de verre sans React. Sans WebGL2, les
+  éléments gardent un simple effet de verre dépoli en CSS.
+- `site/magicui/` : composants **Magic UI** (MIT, github.com/magicuidesign/magicui) réécrits sans React :
+  NumberTicker, AuroraText, Meteors, Marquee, MagicCard, BorderBeam, ShimmerButton, BlurFade,
+  ScrollProgress, AnimatedCircularProgressBar.
+- `site/app.js` et `site/app.css` : la page elle-même (filtres, budget, cartes, listes).
 
 ## Installation (environ 15 minutes)
 
@@ -68,10 +83,12 @@ Si l'exécution est en rouge, clique dessus et copie le message d'erreur : c'est
 
 | Réglage | Rôle |
 |---|---|
-| `plafond_collecte` | prix max gardé (150 €), qui est aussi le maximum du curseur |
+| `plafond_collecte` | maximum du curseur sur le site (1 500 €) |
+| `plafonds_continent` | prix max gardé selon le continent : Europe 150 €, Afrique 400 €, Moyen-Orient 450 €, Amérique du Nord 750 €, Caraïbes 850 €, Asie 900 €, Amérique du Sud 1 000 €, Océanie 1 500 € |
 | `budget_defaut` | position du curseur à l'ouverture (60 €) |
-| `types_sejour` | jours de départ et de retour, et nombre de nuits de chaque type |
-| `verification.recherches_max` | recherches Google par jour (150) : plus de prix vérifiés, mais plus de risque d'être freiné |
+| `types_sejour` | jours de départ et de retour, nombre de nuits, et continents où chaque type est proposé (les week-ends sont limités à l'Europe, l'Afrique et le Moyen-Orient) |
+| `verification.recherches_max` | recherches Google par jour (200) : plus de prix vérifiés, mais plus de risque d'être freiné |
+| `verification.part_long_courrier` | part minimale des vérifications réservée aux destinations hors Europe (35 %) |
 | `verification.max_par_destination` | dates vérifiées par destination et par type à chaque collecte |
 | `aeroports` | aéroports de départ acceptés |
 
