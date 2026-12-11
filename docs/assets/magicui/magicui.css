@@ -1,0 +1,89 @@
+/* Magic UI — vanilla ports of components from https://github.com/magicuidesign/magicui (MIT).
+   Keyframes and default values are those of the registry; Tailwind classes are written out as CSS. */
+
+/* ---- Marquee ---- */
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(calc(-100% - var(--gap))) } }
+.mu-marquee { --duration: 40s; --gap: 1rem; display: flex; gap: var(--gap); overflow: hidden; padding: .5rem }
+.mu-marquee > .mu-marquee-track { display: flex; flex-shrink: 0; justify-content: space-around; gap: var(--gap); animation: marquee var(--duration) linear infinite }
+.mu-marquee.pause:hover > .mu-marquee-track { animation-play-state: paused }
+
+/* ---- Aurora text ---- */
+@keyframes aurora {
+  0% { background-position: 0% 50%; transform: rotate(-5deg) scale(.9) }
+  25% { background-position: 50% 100%; transform: rotate(5deg) scale(1.1) }
+  50% { background-position: 100% 50%; transform: rotate(-3deg) scale(.95) }
+  75% { background-position: 50% 0%; transform: rotate(3deg) scale(1.05) }
+  100% { background-position: 0% 50%; transform: rotate(-5deg) scale(.9) }
+}
+.mu-aurora { position: relative; display: inline-block }
+.mu-aurora > [aria-hidden] { position: relative; display: inline-block; background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: aurora 10s ease-in-out infinite alternate }
+
+/* ---- Meteors ---- */
+@keyframes meteor { 0% { transform: rotate(var(--angle)) translateX(0); opacity: 1 } 70% { opacity: 1 } 100% { transform: rotate(var(--angle)) translateX(-500px); opacity: 0 } }
+.mu-meteor { position: absolute; width: 2px; height: 2px; border-radius: 999px; background: #a1a1aa; box-shadow: 0 0 0 1px #ffffff10; rotate: var(--angle); pointer-events: none; animation: meteor linear infinite }
+.mu-meteor::after { content: ""; position: absolute; top: 50%; width: 50px; height: 1px; transform: translateY(-50%); background: linear-gradient(to right, #a1a1aa, transparent); z-index: -1 }
+
+/* ---- Shimmer button ---- */
+@keyframes shimmer-slide { to { transform: translate(calc(100cqw - 100%), 0) } }
+@keyframes spin-around {
+  0% { transform: translateZ(0) rotate(0) }
+  15%, 35% { transform: translateZ(0) rotate(90deg) }
+  65%, 85% { transform: translateZ(0) rotate(270deg) }
+  100% { transform: translateZ(0) rotate(360deg) }
+}
+.mu-shimmer { --spread: 90deg; --shimmer-color: #fff; --radius: 100px; --speed: 3s; --cut: .05em; --bg: rgba(0,0,0,1);
+  position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
+  border-radius: var(--radius); border: 1px solid rgba(255,255,255,.1); padding: .75rem 1.5rem; white-space: nowrap; color: #fff; background: var(--bg);
+  transform: translateZ(0); transition: transform .3s ease-in-out; text-decoration: none }
+.mu-shimmer:active { transform: translateY(1px) }
+.mu-shimmer > .mu-spark-box { position: absolute; inset: 0; z-index: -30; overflow: visible; filter: blur(2px); container-type: size }
+.mu-shimmer .mu-spark { position: absolute; inset: 0; aspect-ratio: 1; height: 100cqh; animation: shimmer-slide var(--speed) ease-in-out infinite alternate }
+.mu-shimmer .mu-spark::before { content: ""; position: absolute; inset: -100%; width: auto; rotate: 0deg; animation: spin-around calc(var(--speed) * 2) infinite linear;
+  background: conic-gradient(from calc(270deg - (var(--spread) * .5)), transparent 0, var(--shimmer-color) var(--spread), transparent var(--spread)) }
+.mu-shimmer > .mu-highlight { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 -8px 10px #ffffff1f; transition: all .3s ease-in-out; pointer-events: none }
+.mu-shimmer:hover > .mu-highlight { box-shadow: inset 0 -6px 10px #ffffff3f }
+.mu-shimmer:active > .mu-highlight { box-shadow: inset 0 -10px 10px #ffffff3f }
+.mu-shimmer > .mu-backdrop { position: absolute; inset: var(--cut); z-index: -20; border-radius: var(--radius); background: var(--bg) }
+
+/* ---- Border beam (motion offset-path animation, as CSS) ---- */
+@keyframes border-beam { from { offset-distance: var(--beam-from, 0%) } to { offset-distance: var(--beam-to, 100%) } }
+.mu-beam { pointer-events: none; position: absolute; inset: 0; border-radius: inherit; border: var(--border-beam-width, 1px) solid transparent;
+  -webkit-mask: linear-gradient(transparent, transparent) padding-box, linear-gradient(#000, #000) border-box; mask: linear-gradient(transparent, transparent) padding-box, linear-gradient(#000, #000) border-box;
+  -webkit-mask-composite: source-in, xor; mask-composite: intersect }
+.mu-beam > i { position: absolute; aspect-ratio: 1; width: var(--size, 50px); offset-path: rect(0 auto auto 0 round var(--size, 50px));
+  background: linear-gradient(to left, var(--color-from, #ffaa40), var(--color-to, #9c40ff), transparent);
+  animation: border-beam var(--duration, 6s) linear infinite; animation-delay: var(--delay, 0s) }
+
+/* ---- Shine border ---- */
+@keyframes shine { 0% { background-position: 0% 0% } 50% { background-position: 100% 100% } to { background-position: 0% 0% } }
+.mu-shine { pointer-events: none; position: absolute; inset: 0; border-radius: inherit; padding: var(--border-width, 1px); background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude;
+  animation: shine var(--duration, 14s) infinite linear; will-change: background-position }
+
+/* ---- Magic card (gradient mode) ---- */
+.mu-magic { --mx: -200px; --my: -200px; --gs: 200px; position: relative; isolation: isolate; border-radius: inherit }
+.mu-magic > .mu-magic-border { position: absolute; inset: 0; border-radius: inherit; z-index: -2; pointer-events: none;
+  background: radial-gradient(var(--gs) circle at var(--mx) var(--my), var(--gradient-from, #9E7AFF), var(--gradient-to, #FE8BBB), var(--line, #e5e5e5) 100%) }
+.mu-magic > .mu-magic-fill { position: absolute; inset: 1px; border-radius: inherit; z-index: -1; pointer-events: none; background: var(--card-bg, #fff) }
+.mu-magic > .mu-magic-glow { position: absolute; inset: 1px; border-radius: inherit; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(var(--gs) circle at var(--mx) var(--my), var(--gradient-color, #262626), transparent 100%) }
+.mu-magic:hover > .mu-magic-glow { opacity: var(--gradient-opacity, .8) }
+
+/* ---- Blur fade (inView = false, the component's default: it plays as soon as it is mounted) ---- */
+@keyframes blur-fade { from { opacity: 0; filter: blur(var(--blur, 6px)); transform: translateY(calc(var(--offset, 6px) * -1)) } }
+.mu-blur-fade { animation: blur-fade var(--duration, .4s) ease-out both; animation-delay: var(--delay, 0s) }
+
+/* ---- Scroll progress ---- */
+.mu-scroll-progress { position: fixed; inset: 0 0 auto 0; z-index: 50; height: 2px; transform-origin: left; transform: scaleX(0); background: linear-gradient(to right, #A97CF8, #F38CB8, #FDCC92) }
+
+/* ---- Animated circular progress bar ---- */
+.mu-gauge { position: relative; width: var(--gauge-size, 64px); height: var(--gauge-size, 64px) }
+.mu-gauge svg { width: 100%; height: 100% }
+.mu-gauge circle { transition: stroke-dasharray 1s ease, stroke .3s }
+.mu-gauge > span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: calc(var(--gauge-size, 64px) * .24) }
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-marquee > .mu-marquee-track, .mu-aurora > [aria-hidden], .mu-meteor, .mu-shimmer .mu-spark, .mu-shimmer .mu-spark::before, .mu-beam > i, .mu-shine { animation: none !important }
+  .mu-meteor { display: none }
+  .mu-blur-fade { animation: none }
+}
