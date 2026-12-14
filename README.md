@@ -14,7 +14,8 @@ Tout est gratuit : GitHub Actions fait la collecte, GitHub Pages héberge le sit
         │          2 passages : tous les petits prix (Europe), puis le meilleur prix de CHAQUE destination
         │          (sinon le long-courrier serait noyé sous les prix européens)
         ▼
-2. VÉRIFICATION    Google Flights, voyage par voyage, ~200 recherches ciblées par jour, dont au moins 35 % hors Europe :
+2. VÉRIFICATION    Google Flights, voyage par voyage, 4 collectes par jour de ~60 recherches ciblées (240 par jour), chacune depuis une machine
+        │          GitHub différente, dont au moins 35 % hors Europe :
         │            · les pistes neuves les moins chères (4 dates max par destination et par type)
         │            · + 30 % de revérifications des offres déjà affichées (baisse, hausse, disparition)
         ▼
@@ -87,7 +88,9 @@ Si l'exécution est en rouge, clique dessus et copie le message d'erreur : c'est
 | `plafonds_continent` | prix max gardé selon le continent : Europe 150 €, Afrique 400 €, Moyen-Orient 450 €, Amérique du Nord 750 €, Caraïbes 850 €, Asie 900 €, Amérique du Sud 1 000 €, Océanie 1 500 € |
 | `budget_defaut` | position du curseur à l'ouverture (60 €) |
 | `types_sejour` | jours de départ et de retour, nombre de nuits, et continents où chaque type est proposé (les week-ends sont limités à l'Europe, l'Afrique et le Moyen-Orient) |
-| `verification.recherches_max` | recherches Google par jour (200) : plus de prix vérifiés, mais plus de risque d'être freiné |
+| `verification.recherches_max` | recherches Google par collecte (60, et 4 collectes par jour) : plus de prix vérifiés, mais plus de risque d'être freiné |
+| `verification.echecs_avant_pause`, `pause_refroidissement_secondes`, `refroidissements_max` | quand Google freine : après 4 échecs d'affilée, pause de 1 min 30 à 2 min 30, 2 fois au plus, puis arrêt |
+| `reperage.toutes_les_heures` | le repérage Travelpayouts n'est refait que toutes les 20 h (les autres collectes ne font que vérifier) |
 | `verification.part_long_courrier` | part minimale des vérifications réservée aux destinations hors Europe (35 %) |
 | `verification.max_par_destination` | dates vérifiées par destination et par type à chaque collecte |
 | `aeroports` | aéroports de départ acceptés |

@@ -48,10 +48,10 @@ if (L.length) {
   santeMal = (rech && ech / rech > 0.3) || /freine/.test(l.arret || '') || !rech
   $('#sante').classList.toggle('mal', santeMal)
   $('#sante-txt').textContent = `Collecte ${jour} à ${quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · ${l.ok || 0} prix confirmés` + (santeMal ? ' · Google a freiné' : '')
-  $('#sante').title = `${(+l.pistes).toLocaleString('fr-FR')} pistes repérées, ${rech} vérifications Google Flights : ${l.ok} prix confirmés, ${l.introuvables} vols disparus, ${ech} échecs. Clique pour l'historique.`
-  $('#journal').innerHTML = `<p class="muted">Chaque matin : repérage des pistes (Travelpayouts), puis vérification une à une sur Google Flights. Quand Google freine, la collecte s'arrête plus tôt et les prix « repérés » restent affichés.</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Collecte</th><th>Pistes</th><th>Nouvelles</th><th>Vérifiées</th><th>Prix OK</th><th>Disparus</th><th>Échecs</th><th>Durée</th><th>Remarque</th></tr></thead><tbody>${
-    L.slice().reverse().map((l) => `<tr><td>${esc(new Date(l.quand).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(l.pistes)}</td><td>${esc(l.nouvelles)}</td><td>${esc(l.recherches)}</td><td>${esc(l.ok)}</td><td>${esc(l.introuvables)}</td><td>${esc(l.echecs)}</td><td>${esc(l.minutes)} min</td><td>${esc(l.arret)}</td></tr>`).join('')}</tbody></table></div>`
+  $('#sante').title = `${l.reperage === 'réutilisé' ? 'Repérage du matin réutilisé' : `${(+l.pistes || 0).toLocaleString('fr-FR')} pistes repérées`}, ${rech} vérifications Google Flights : ${l.ok} prix confirmés, ${l.introuvables} vols écartés, ${ech} échecs. Clique pour l'historique.`
+  $('#journal').innerHTML = `<p class="muted">Le matin : repérage des pistes (Travelpayouts). Plusieurs fois par jour : vérification une à une sur Google Flights, chaque fois depuis une machine différente. Quand Google freine, la collecte fait une pause puis reprend ; si ça continue, elle s'arrête et les prix « repérés » restent affichés.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Collecte</th><th>Pistes</th><th>Nouvelles</th><th>Vérifiées</th><th>Prix OK</th><th>Écartés</th><th>Échecs</th><th>Durée</th><th>Remarque</th></tr></thead><tbody>${
+    L.slice().reverse().map((l) => `<tr><td>${esc(new Date(l.quand).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td><td>${l.reperage === 'réutilisé' ? '<span title="repérage du matin réutilisé">↺</span>' : esc(l.pistes)}</td><td>${esc(l.nouvelles)}</td><td>${esc(l.recherches)}</td><td>${esc(l.ok)}</td><td>${esc(l.introuvables)}</td><td>${esc(l.echecs)}</td><td>${esc(l.minutes)} min</td><td>${esc(l.arret)}${l.erreur ? `<div class="muted">${esc(l.erreur)}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>`
 }
 
 function spark() {

@@ -137,12 +137,13 @@
       "fr",
       "us"
     ],
-    "passe_unique": true
+    "passe_unique": true,
+    "toutes_les_heures": 20
   },
   "_verification": "Étape 2 : chaque piste est vérifiée sur Google Flights (prix réel, compagnie, horaire).",
   "_verification_2": "part_long_courrier = part minimale des vérifications réservée aux destinations hors Europe.",
   "verification": {
-    "recherches_max": 200,
+    "recherches_max": 60,
     "part_reverification": 0.3,
     "reverifier_apres_jours": 2,
     "max_par_destination": 4,
@@ -150,14 +151,21 @@
       3.0,
       6.5
     ],
-    "echecs_consecutifs_max": 12,
-    "duree_max_minutes": 45,
-    "part_long_courrier": 0.35
+    "duree_max_minutes": 40,
+    "part_long_courrier": 0.35,
+    "echecs_avant_pause": 4,
+    "pause_refroidissement_secondes": [
+      90,
+      150
+    ],
+    "refroidissements_max": 2
   },
   "_site": "Affichage : un prix vérifié reste « vérifié » pendant N jours. « Dernières offres » couvre les N derniers jours.",
   "site": {
     "verifie_valable_jours": 4,
     "dernieres_offres_jours": 7,
     "record_releves_minimum": 5
-  }
+  },
+  "_reperage_3": "toutes_les_heures = le repérage Travelpayouts n'est refait que si le dernier date de plus de N heures (les autres collectes du jour ne font que vérifier).",
+  "_verification_3": "4 collectes par jour de 60 recherches, chacune depuis une machine GitHub différente : Google freine beaucoup moins qu'avec 200 recherches d'un coup. Après 4 échecs d'affilée : pause de 1 min 30 à 2 min 30 (2 fois au plus), puis arrêt."
 }

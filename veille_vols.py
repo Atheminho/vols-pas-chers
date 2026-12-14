@@ -178,7 +178,7 @@ def a_verifier(offres: dict, cfg: dict) -> list[dict]:
     today = aujourdhui()
     n_total = v["recherches_max"]
 
-    neuves = [o for o in offres.values() if not o.get("gf") and o.get("tp")]
+    neuves = [o for o in offres.values() if o.get("tp") and (not o.get("gf") or o["gf"].get("statut") == "echec")]
     # tri par prix relatif au plafond du continent : un Paris-Tokyo à 450 € vaut un Paris-Porto à 30 €
     neuves.sort(key=lambda o: o["tp"]["prix"] / plafond(cfg, o.get("k", "Europe")))
     par_dest: dict[tuple, int] = {}
@@ -211,8 +211,11 @@ def verifier_tout(choix: list[dict], cfg: dict, records: dict, verif_fn, pause: 
     debut = time.time()
     stats = {"recherches": 0, "ok": 0, "introuvables": 0, "echecs": 0, "arret": ""}
     echecs_suite = 0
+    refroidissements = 0
+    erreurs: dict[str, int] = {}
     quand = horodatage or maintenant().isoformat(timespec="minutes")
     obs = []
+    seuil = v.get("echecs_avant_pause", v.get("echecs_consecutifs_max", 12))
     for i, o in enumerate(choix, 1):
         if time.time() - debut > v["duree_max_minutes"] * 60:
             stats["arret"] = "durée maximale atteinte"
@@ -222,10 +225,29 @@ def verifier_tout(choix: list[dict], cfg: dict, records: dict, verif_fn, pause: 
             r = verif_fn(o["o"], o["d"], o["aller"], o["retour"])
         except gf.Freine as e:
             stats["echecs"] += 1
-            echecs_suite += 1
+            msg = resumer_erreur(str(e))
+            erreurs[msg] = erreurs.get(msg, 0) + 1
             log(f"  échec {o['id']} : {e}")
-            if echecs_suite >= v["echecs_consecutifs_max"]:
-                stats["arret"] = f"{echecs_suite} échecs d'affilée : Google freine, on s'arrête"
+            # Un échec isolé (la recherche d'avant a marché) vise souvent CE voyage : vol inexistant,
+            # page que fast-flights ne sait pas lire… Deux fois de suite sur des jours différents : on l'écarte.
+            if echecs_suite == 0:
+                g = o.get("gf") or {}
+                if g.get("statut") != "ok":
+                    n = g.get("n_echec", 0) + 1
+                    o["gf"] = {"statut": "introuvable" if n >= 2 else "echec", "vu": quand, "n_echec": n,
+                               "n_introuvable": 2 if n >= 2 else 0}
+                    if n >= 2:
+                        stats["introuvables"] += 1
+            echecs_suite += 1
+            if echecs_suite >= seuil:
+                if refroidissements < v.get("refroidissements_max", 0) and pause:
+                    attente = random.uniform(*v.get("pause_refroidissement_secondes", [90, 150]))
+                    refroidissements += 1
+                    log(f"  {echecs_suite} échecs d'affilée : Google freine, pause de {attente:.0f} s ({refroidissements}/{v['refroidissements_max']})")
+                    time.sleep(attente)
+                    echecs_suite = 0
+                    continue
+                stats["arret"] = f"{echecs_suite} échecs d'affilée malgré {refroidissements} pause(s) : Google freine, on s'arrête"
                 log("  " + stats["arret"])
                 break
         else:
@@ -249,7 +271,18 @@ def verifier_tout(choix: list[dict], cfg: dict, records: dict, verif_fn, pause: 
             time.sleep(random.uniform(*v["pause_secondes"]))
     stats["minutes"] = round((time.time() - debut) / 60, 1)
     stats["_obs"] = obs
+    if erreurs:
+        top = sorted(erreurs.items(), key=lambda x: -x[1])[:2]
+        stats["erreur"] = " | ".join(f"{n}× {m}" for m, n in top)
     return stats
+
+
+def resumer_erreur(msg: str) -> str:
+    """Message d'erreur court et regroupable (sans les chiffres ni les dates)."""
+    import re
+    m = re.sub(r"\s+", " ", msg).strip()
+    m = re.sub(r"\d+", "#", m)
+    return (m[:110] + "…") if len(m) > 110 else (m or "erreur sans message")
 
 
 def noter_record(records: dict, o: dict, prix: int, quand: str) -> None:
@@ -390,7 +423,13 @@ def lire_lancements() -> list[dict]:
 def noter_lancement(ligne: dict) -> list[dict]:
     f = DATA / "lancements.csv"
     champs = ["quand", "pistes", "nouvelles", "suivies", "recherches", "ok", "introuvables", "echecs",
-              "arret", "minutes", "prix_min"]
+              "arret", "minutes", "prix_min", "reperage", "erreur"]
+    anciens = lire_lancements()
+    if anciens and list(anciens[0].keys()) != champs:   # ancien format : on réécrit avec les nouvelles colonnes
+        with f.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=champs, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(anciens)
     neuf = not f.exists()
     f.parent.mkdir(parents=True, exist_ok=True)
     with f.open("a", newline="", encoding="utf-8") as fh:
@@ -404,15 +443,18 @@ def noter_lancement(ligne: dict) -> list[dict]:
 # ---------------------------------------------------------------------------
 # Lancement
 # ---------------------------------------------------------------------------
-def un_lancement(cfg, ref, brut, verif_fn, pause=True, quand: dt.datetime | None = None):
+def un_lancement(cfg, ref, brut, verif_fn, pause=True, quand: dt.datetime | None = None, pistes_du_matin: int | None = None):
     quand = quand or maintenant()
     jour = quand.date().isoformat()
     offres = lire_json(DATA / "offres.json", {})
     records = lire_json(DATA / "records.json", {})
 
-    pistes = normaliser_pistes(brut, cfg, ref)
+    pistes = normaliser_pistes(brut or [], cfg, ref)
     nouvelles = fusionner(offres, pistes, jour)
-    log(f"Repérage : {len(pistes)} pistes retenues, dont {nouvelles} nouvelles ; {len(offres)} offres suivies")
+    if brut is None:
+        log(f"Repérage du matin réutilisé ; {len(offres)} offres suivies")
+    else:
+        log(f"Repérage : {len(pistes)} pistes retenues, dont {nouvelles} nouvelles ; {len(offres)} offres suivies")
 
     stats = {"recherches": 0, "ok": 0, "introuvables": 0, "echecs": 0, "arret": "vérification désactivée", "minutes": 0, "_obs": []}
     if verif_fn:
@@ -426,7 +468,9 @@ def un_lancement(cfg, ref, brut, verif_fn, pause=True, quand: dt.datetime | None
     ecrire_json(DATA / "offres.json", offres)
     ecrire_json(DATA / "records.json", records)
     prix_ok = [o["gf"]["prix"] for o in offres.values() if (o.get("gf") or {}).get("statut") == "ok"]
-    return noter_lancement({"quand": quand.isoformat(timespec="minutes"), "pistes": len(pistes), "nouvelles": nouvelles,
+    return noter_lancement({"quand": quand.isoformat(timespec="minutes"),
+                            "pistes": len(pistes) if brut is not None else (pistes_du_matin or ""),
+                            "reperage": "oui" if brut is not None else "réutilisé", "nouvelles": nouvelles,
                             "suivies": len(offres), "prix_min": min(prix_ok) if prix_ok else "", **stats}), offres, records
 
 
@@ -463,8 +507,20 @@ def main() -> None:
         sys.exit("Variable TP_TOKEN manquante (jeton API Travelpayouts, voir README).")
     DATA.mkdir(exist_ok=True)
     ref = reperage.references(DATA)
-    log("Repérage Travelpayouts…")
-    brut = reperage.pistes(cfg, jeton)
+    # Plusieurs collectes par jour : le repérage Travelpayouts n'est refait qu'une fois toutes les N heures,
+    # les autres collectes ne font que vérifier sur Google Flights (chacune depuis une machine GitHub différente).
+    etat = lire_json(DATA / "reperage.json", {})
+    heures = cfg["reperage"].get("toutes_les_heures", 0)
+    dernier = etat.get("quand")
+    age_h = (maintenant() - dt.datetime.fromisoformat(dernier)).total_seconds() / 3600 if dernier else 9999
+    if age_h < heures:
+        log(f"Repérage fait il y a {age_h:.1f} h : on passe directement à la vérification")
+        brut = None
+    else:
+        log("Repérage Travelpayouts…")
+        brut = reperage.pistes(cfg, jeton)
+        ecrire_json(DATA / "reperage.json", {"quand": maintenant().isoformat(timespec="minutes"),
+                                             "pistes": len(normaliser_pistes(brut, cfg, ref))})
     verif_fn = None
     if not args.sans_google:
         try:
@@ -472,7 +528,8 @@ def main() -> None:
             verif_fn = gf.verifier
         except ImportError:
             log("fast-flights n'est pas installé (pip install -r requirements.txt) : vérification sautée")
-    lancements, offres, records = un_lancement(cfg, ref, brut, verif_fn)
+    lancements, offres, records = un_lancement(cfg, ref, brut, verif_fn,
+                                               pistes_du_matin=lire_json(DATA / "reperage.json", {}).get("pistes"))
     construire_site(offres, records, lancements, cfg, ref, demo=False)
 
 
