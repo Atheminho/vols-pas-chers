@@ -16,3 +16,4 @@ quand,pistes,nouvelles,suivies,recherches,ok,introuvables,echecs,arret,minutes,p
 2026-12-14T09:25+01:00,2486,25,4597,80,31,0,49,"12 échecs d'affilée : Google freine, on s'arrête",7.0,30,,
 2026-12-14T10:12+01:00,2488,9,4606,60,35,0,25,,7.2,30,oui,"25× # Result: {""error"":""no token provided"",""logs"":{""control"":""{\""level\"":\""info\"",\""message\"":\""Validating turnsti…"
 2026-12-14T12:40+01:00,2488,0,4604,47,15,2,32,"4 échecs d'affilée malgré 2 pause(s) : Google freine, on s'arrête",7.8,30,réutilisé,"32× # Result: {""error"":""no token provided"",""logs"":{""control"":""{\""level\"":\""info\"",\""message\"":\""Validating turnsti…"
+2026-12-14T17:52+01:00,2488,0,4601,55,20,3,35,"4 échecs d'affilée malgré 2 pause(s) : Google freine, on s'arrête",7.9,30,réutilisé,"35× # Result: {""error"":""no token provided"",""logs"":{""control"":""{\""level\"":\""info\"",\""message\"":\""Validating turnsti…"
