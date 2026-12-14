@@ -1,8 +1,11 @@
 name: Collecte quotidienne des vols
 
 on:
-  schedule:
+   schedule:
     - cron: "17 4 * * *"
+    - cron: "47 9 * * *"
+    - cron: "17 15 * * *"
+    - cron: "47 20 * * *"
   workflow_dispatch:
 
 permissions:
