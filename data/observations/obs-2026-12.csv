@@ -1112,3 +1112,12 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-15,BVA,WMI,2027-02-01,2027-02-08,semaine,61,Ryanair,0
 2026-12-15,CRL,RMO,2027-01-27,2027-02-03,semaine,66,Wizz Air,0
 2026-12-15,BVA,DUB,2027-01-28,2027-01-31,long_weekend,56,Ryanair,0
+2026-12-15,LIL,TLS,2027-01-05,2027-01-12,semaine,70,Volotea,0
+2026-12-15,BVA,OPO,2027-01-21,2027-01-25,long_weekend,85,Ryanair,0
+2026-12-15,BVA,RAK,2027-01-08,2027-01-13,semaine,95,Ryanair,0
+2026-12-15,BVA,RAK,2027-01-11,2027-01-17,semaine,106,Ryanair,0
+2026-12-15,CRL,TFS,2027-01-06,2027-01-13,semaine,89,Ryanair,0
+2026-12-15,CRL,LIS,2027-01-19,2027-01-25,semaine,94,Ryanair,0
+2026-12-15,CRL,MAN,2026-12-31,2027-01-03,long_weekend,119,Ryanair,0
+2026-12-15,BVA,LIS,2027-01-28,2027-02-01,long_weekend,72,Ryanair,0
+2026-12-15,BVA,DUB,2026-12-18,2026-12-21,weekend,160,Ryanair,0
