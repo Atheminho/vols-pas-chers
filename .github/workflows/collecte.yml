@@ -25,6 +25,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      
+      - name: Navigateur Chromium (2e essai quand la page Google est illisible)
+        run: python -m playwright install --with-deps chromium || echo "Chromium non installé"
       - name: Repérer, vérifier et générer le site
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
