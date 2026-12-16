@@ -458,6 +458,7 @@ def un_lancement(cfg, ref, brut, verif_fn, pause=True, quand: dt.datetime | None
 
     stats = {"recherches": 0, "ok": 0, "introuvables": 0, "echecs": 0, "arret": "vérification désactivée", "minutes": 0, "_obs": []}
     if verif_fn:
+        gf.ESSAIS_NAVIGATEUR = cfg["verification"].get("essais_navigateur", 0)
         choix = a_verifier(offres, cfg)
         log(f"Vérification Google Flights de {len(choix)} voyages…")
         stats = verifier_tout(choix, cfg, records, verif_fn, pause=pause, horodatage=quand.isoformat(timespec="minutes"))

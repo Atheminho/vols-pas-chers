@@ -116,17 +116,34 @@ def _heure(texte) -> str:
 # ---------------------------------------------------------------------------
 # Recherche
 # ---------------------------------------------------------------------------
-def _resultat(segments, trajet):
+# Mode de lecture de Google Flights. fast-flights propose :
+#  - "common"   : une requête directe (rapide) ;
+#  - "fallback" : "common", puis un service en ligne (try.playwright.tech) si la page ne contient pas de vols.
+#                 Ce service exige désormais un jeton anti-robot (« no token provided ») : il échoue toujours.
+#  - "local"    : un vrai navigateur Chromium sur la machine (playwright), plus lent mais fiable.
+# On fait donc "common", puis "local" pour les pages sans vols lisibles (dans la limite d'un quota).
+ESSAIS_NAVIGATEUR = 0   # fixé par veille_vols.py à chaque collecte (verification.essais_navigateur)
+
+
+def _resultat(segments, trajet, mode="common"):
     from fast_flights import Passengers
     pax = Passengers(adults=1, children=0, infants_in_seat=0, infants_on_lap=0)
     try:  # fast-flights récent : on demande directement des euros
         from fast_flights import create_filter, get_flights_from_filter
         filtre = create_filter(flight_data=segments, trip=trajet, seat="economy", passengers=pax)
-        return get_flights_from_filter(filtre, currency="EUR", mode="fallback")
+        return get_flights_from_filter(filtre, currency="EUR", mode=mode)
     except (ImportError, TypeError):
         from fast_flights import get_flights
         return get_flights(flight_data=segments, trip=trajet, seat="economy",
-                           passengers=pax, fetch_mode="fallback")
+                           passengers=pax, fetch_mode=mode)
+
+
+def _navigateur_dispo() -> bool:
+    try:
+        import playwright  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def verifier(origine: str, dest: str, aller: str, retour: str) -> dict | str:
@@ -134,14 +151,28 @@ def verifier(origine: str, dest: str, aller: str, retour: str) -> dict | str:
 
     Retourne un dict {prix, compagnie, heure, escales, nb_vols}, ou AUCUN_VOL.
     Lève Freine si Google ne répond pas correctement."""
+    global ESSAIS_NAVIGATEUR
     from fast_flights import FlightData
+    segments = [FlightData(date=aller, from_airport=origine, to_airport=dest),
+                FlightData(date=retour, from_airport=dest, to_airport=origine)]
     try:
-        res = _resultat([FlightData(date=aller, from_airport=origine, to_airport=dest),
-                         FlightData(date=retour, from_airport=dest, to_airport=origine)], "round-trip")
-    except Exception as exc:  # noqa: BLE001 — fast-flights lève des erreurs variées
-        msg = str(exc).lower()
-        if any(s in msg for s in ("no flights", "no result", "aucun vol")):
-            return AUCUN_VOL
+        res = _resultat(segments, "round-trip", "common")
+    except AssertionError as exc:          # Google a répondu autre chose que 200
+        code = str(exc).split(" ", 1)[0]
+        raise Freine(f"Google HTTP {code}") from exc
+    except RuntimeError as exc:            # page reçue, mais aucun vol lisible dedans
+        if "no flights" not in str(exc).lower():
+            raise Freine(str(exc)[:200]) from exc
+        if ESSAIS_NAVIGATEUR <= 0 or not _navigateur_dispo():
+            raise Freine("page Google sans vols lisibles") from exc
+        ESSAIS_NAVIGATEUR -= 1
+        try:                               # 2e essai avec un vrai navigateur
+            res = _resultat(segments, "round-trip", "local")
+        except Exception as exc2:  # noqa: BLE001
+            if "timeout" in type(exc2).__name__.lower() or "timeout" in str(exc2).lower():
+                return AUCUN_VOL           # même un vrai navigateur n'affiche aucun vol : il n'y en a pas
+            raise Freine(f"navigateur : {str(exc2)[:150]}") from exc2
+    except Exception as exc:  # noqa: BLE001 — réseau, format changé…
         raise Freine(str(exc)[:200]) from exc
     vols = []
     for v in getattr(res, "flights", None) or []:

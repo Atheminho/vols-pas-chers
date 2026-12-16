@@ -158,7 +158,8 @@
       90,
       150
     ],
-    "refroidissements_max": 2
+    "refroidissements_max": 2,
+    "essais_navigateur": 20
   },
   "_site": "Affichage : un prix vérifié reste « vérifié » pendant N jours. « Dernières offres » couvre les N derniers jours.",
   "site": {
@@ -167,5 +168,6 @@
     "record_releves_minimum": 5
   },
   "_reperage_3": "toutes_les_heures = le repérage Travelpayouts n'est refait que si le dernier date de plus de N heures (les autres collectes du jour ne font que vérifier).",
-  "_verification_3": "4 collectes par jour de 60 recherches, chacune depuis une machine GitHub différente : Google freine beaucoup moins qu'avec 200 recherches d'un coup. Après 4 échecs d'affilée : pause de 1 min 30 à 2 min 30 (2 fois au plus), puis arrêt."
+  "_verification_3": "4 collectes par jour de 60 recherches, chacune depuis une machine GitHub différente : Google freine beaucoup moins qu'avec 200 recherches d'un coup. Après 4 échecs d'affilée : pause de 1 min 30 à 2 min 30 (2 fois au plus), puis arrêt.",
+  "_verification_4": "essais_navigateur = nombre max de voyages relus avec un vrai navigateur Chromium par collecte, quand la page Google ne contient pas de vols lisibles (jusqu'à ~30 s chacun)."
 }
