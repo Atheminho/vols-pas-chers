@@ -1190,3 +1190,5 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-17,BVA,BGY,2027-01-14,2027-01-21,semaine,78,Ryanair,0
 2026-12-17,BVA,WMI,2026-12-31,2027-01-11,deux_semaines,85,Ryanair,0
 2026-12-17,CRL,EVN,2027-03-17,2027-03-23,semaine,139,Wizz Air,0
+2026-12-18,BVA,RAK,2027-01-24,2027-01-31,semaine,96,Ryanair,0
+2026-12-18,BVA,VIE,2027-03-13,2027-03-14,weekend,74,Ryanair,0
