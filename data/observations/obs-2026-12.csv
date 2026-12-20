@@ -1199,3 +1199,5 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-19,ORY,AGA,2027-02-09,2027-02-16,semaine,178,Transavia,0
 2026-12-19,BVA,EVN,2027-02-04,2027-02-19,deux_semaines,122,Wizz Air,0
 2026-12-19,BVA,RAK,2027-01-26,2027-02-02,semaine,62,Ryanair,0
+2026-12-20,CRL,AGA,2027-02-12,2027-02-21,semaine,61,Ryanair,0
+2026-12-20,BVA,BGY,2027-01-08,2027-01-10,weekend,84,Ryanair,0
