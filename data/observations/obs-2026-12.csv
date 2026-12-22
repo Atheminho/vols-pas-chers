@@ -1211,3 +1211,9 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-21,CRL,BCN,2027-01-15,2027-01-17,weekend,78,Ryanair,0
 2026-12-21,BVA,EVN,2027-03-18,2027-03-30,deux_semaines,110,Wizz Air,0
 2026-12-21,CRL,EVN,2027-02-19,2027-02-27,semaine,131,Wizz Air,0
+2026-12-22,CRL,FUE,2027-01-09,2027-01-16,semaine,85,Ryanair,0
+2026-12-22,CRL,PRG,2027-01-09,2027-01-11,weekend,77,Ryanair,0
+2026-12-22,BRU,FCO,2027-01-27,2027-02-02,semaine,63,easyJet,0
+2026-12-22,BVA,EVN,2027-02-22,2027-03-01,semaine,106,Wizz Air,0
+2026-12-22,CRL,EVN,2027-02-24,2027-03-08,deux_semaines,96,Wizz Air,0
+2026-12-22,BVA,RAK,2027-02-07,2027-02-13,semaine,118,Ryanair,0
