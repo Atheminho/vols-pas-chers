@@ -1224,3 +1224,7 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-22,BVA,FCO,2027-02-03,2027-02-10,semaine,34,Ryanair,0
 2026-12-22,CRL,TNG,2027-01-08,2027-01-15,semaine,109,Ryanair,0
 2026-12-22,BVA,RBA,2027-03-06,2027-03-20,deux_semaines,126,Ryanair,0
+2026-12-22,BVA,OUD,2027-03-01,2027-03-08,semaine,123,Ryanair,0
+2026-12-22,BVA,PMI,2027-04-09,2027-04-14,semaine,76,Ryanair,0
+2026-12-22,BVA,EVN,2027-01-25,2027-02-08,deux_semaines,120,Wizz Air,0
+2026-12-22,BVA,OUD,2027-01-04,2027-01-18,deux_semaines,100,Ryanair,0
