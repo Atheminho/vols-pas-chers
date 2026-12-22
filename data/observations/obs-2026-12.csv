@@ -1217,3 +1217,10 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-22,BVA,EVN,2027-02-22,2027-03-01,semaine,106,Wizz Air,0
 2026-12-22,CRL,EVN,2027-02-24,2027-03-08,deux_semaines,96,Wizz Air,0
 2026-12-22,BVA,RAK,2027-02-07,2027-02-13,semaine,118,Ryanair,0
+2026-12-22,CRL,SOF,2027-01-24,2027-02-07,deux_semaines,50,Wizz Air,0
+2026-12-22,BRU,FCO,2027-01-14,2027-01-17,long_weekend,84,easyJet,0
+2026-12-22,BVA,FCO,2027-01-01,2027-01-08,semaine,78,Ryanair,0
+2026-12-22,BVA,RAK,2027-02-19,2027-02-28,semaine,233,Ryanair,0
+2026-12-22,BVA,FCO,2027-02-03,2027-02-10,semaine,34,Ryanair,0
+2026-12-22,CRL,TNG,2027-01-08,2027-01-15,semaine,109,Ryanair,0
+2026-12-22,BVA,RBA,2027-03-06,2027-03-20,deux_semaines,126,Ryanair,0
