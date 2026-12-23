@@ -1228,3 +1228,16 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-22,BVA,PMI,2027-04-09,2027-04-14,semaine,76,Ryanair,0
 2026-12-22,BVA,EVN,2027-01-25,2027-02-08,deux_semaines,120,Wizz Air,0
 2026-12-22,BVA,OUD,2027-01-04,2027-01-18,deux_semaines,100,Ryanair,0
+2026-12-23,CRL,MAN,2027-02-01,2027-02-08,semaine,30,Ryanair,0
+2026-12-23,CRL,BUD,2026-12-31,2027-01-08,semaine,80,Wizz Air,0
+2026-12-23,BVA,BGY,2027-01-23,2027-01-25,weekend,36,Ryanair,0
+2026-12-23,CRL,MLA,2027-02-01,2027-02-11,deux_semaines,48,Ryanair,0
+2026-12-23,BVA,DUB,2027-01-29,2027-01-31,weekend,32,Ryanair,0
+2026-12-23,CRL,CTA,2027-02-14,2027-02-19,semaine,57,Ryanair,0
+2026-12-23,BVA,TIA,2027-01-11,2027-01-18,semaine,44,Ryanair,0
+2026-12-23,BVA,MXP,2026-12-30,2027-01-10,deux_semaines,50,Ryanair,0
+2026-12-23,CRL,CIA,2027-01-21,2027-01-24,long_weekend,79,Ryanair,0
+2026-12-23,ORY,MXP,2026-12-31,2027-01-07,semaine,69,easyJet,0
+2026-12-23,ORY,BCN,2027-02-11,2027-02-15,long_weekend,78,Vueling,0
+2026-12-23,ORY,SVQ,2027-01-07,2027-01-12,semaine,83,Transavia,0
+2026-12-23,BVA,EVN,2027-03-07,2027-03-12,semaine,112,Wizz Air,0
