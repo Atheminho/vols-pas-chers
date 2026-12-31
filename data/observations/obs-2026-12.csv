@@ -1280,3 +1280,5 @@ releve,depart,destination,aller,retour,type,prix,compagnie,escales
 2026-12-30,CRL,TSF,2027-01-13,2027-01-20,semaine,59,Ryanair,0
 2026-12-30,CRL,BUD,2027-01-06,2027-01-14,semaine,50,Wizz Air,0
 2026-12-30,BVA,POZ,2027-01-08,2027-01-11,weekend,50,Ryanair,0
+2026-12-31,BVA,WMI,2027-01-08,2027-01-18,deux_semaines,62,Ryanair,0
+2026-12-31,BVA,EVN,2027-04-06,2027-04-18,deux_semaines,146,Wizz Air,0
